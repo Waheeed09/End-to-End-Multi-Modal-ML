@@ -110,7 +110,7 @@ PROJECT_ROOT = Path(r"D:\Uni_Bedo\Machine Learning\End-to-End-Multi-Modal-ML")
 BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else PROJECT_ROOT
 
 IMAGE_MODEL_DIR = BASE_DIR / "Models_image" / "modelsssssssssss"
-NUMERIC_MODEL_DIR = BASE_DIR / "Models_Numeric"
+NUMERIC_MODEL_DIR = BASE_DIR / "Models_Numeric" / "saved_models"
 SPAM_MODEL_DIR = BASE_DIR / "Model_Text" / "models"
 ARABIC_MODEL_DIR = BASE_DIR / "Model_Text" / "models_arabic_sentiment"
 
@@ -631,7 +631,7 @@ def preprocess_car_input(user_input: dict, meta: dict) -> tuple[pd.DataFrame, li
     notes = []
     max_year = int(meta.get("max_year", 2019))
     car_year = int(user_input["Year"])
-    car_age = (max_year + 1) - car_year
+    car_age = float((max_year + 1) - car_year)
 
     km_raw = float(user_input["Kilometers_Driven"])
     km_bounds = meta.get("km_bounds")
@@ -644,6 +644,8 @@ def preprocess_car_input(user_input: dict, meta: dict) -> tuple[pd.DataFrame, li
             )
     else:
         km_clipped = km_raw
+
+    km_per_year = float(km_clipped / (car_age + 1.0))
 
     brand = str(user_input["Brand"]).strip()
     model_name = str(user_input["Model"]).strip()
@@ -666,7 +668,8 @@ def preprocess_car_input(user_input: dict, meta: dict) -> tuple[pd.DataFrame, li
         "Power": float(user_input["Power"]),
         "Brand": brand,
         "Model": model_name,
-        "Car_Age": float(car_age),
+        "Car_Age": car_age,
+        "Km_per_Year": km_per_year,
     }
     df_row = pd.DataFrame([row_dict])
 
